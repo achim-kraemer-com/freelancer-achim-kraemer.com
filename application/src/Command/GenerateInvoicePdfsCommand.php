@@ -31,15 +31,18 @@ class GenerateInvoicePdfsCommand extends Command
     protected function configure(): void
     {
         $this->addOption('missing-only', null, InputOption::VALUE_NONE, 'Only generate PDFs that do not exist yet');
+        $this->addOption('number', null, InputOption::VALUE_REQUIRED, 'Only (re)generate the invoice with this number');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io          = new SymfonyStyle($input, $output);
         $missingOnly = (bool) $input->getOption('missing-only');
+        $number      = $input->getOption('number');
         $count       = 0;
 
-        foreach ($this->invoices->findBy([], ['id' => 'ASC']) as $invoice) {
+        $criteria = null !== $number ? ['number' => $number] : [];
+        foreach ($this->invoices->findBy($criteria, ['id' => 'ASC']) as $invoice) {
             if ($missingOnly && null !== $invoice->getPdfFilename()) {
                 continue;
             }

@@ -14,6 +14,12 @@ use App\Entity\Task;
  */
 class InvoicePdfBuilder
 {
+    /** Breite (mm) der Positionstexte ab x 42, mit Abstand zur nächsten Spalte. */
+    private const NAME_WIDTH_HOURLY = 79;   // bis vor die Stunden bei x 124
+    private const NAME_WIDTH_FIXED  = 120;  // bis vor den Betrag
+    private const DESCRIPTION_WIDTH = 145;  // Beschreibung steht unter der Zeile mit den Zahlen, bis x 187
+
+
     public function __construct(private readonly PdfService $pdf)
     {
     }
@@ -53,7 +59,6 @@ class InvoicePdfBuilder
             $total += $task->getCost();
 
             $overlay[1][] = ['x' => 27, 'y' => $y, 'text' => (string) $position];
-            $overlay[1][] = ['x' => 42, 'y' => $y, 'text' => (string) $task->getName()];
 
             if ($task->isHourly()) {
                 $overlay[1][] = ['x' => 124, 'y' => $y, 'text' => str_replace('.', ',', $task->getHours()).' Std.'];
@@ -61,16 +66,20 @@ class InvoicePdfBuilder
             }
             $overlay[1][] = ['x' => 190, 'y' => $y, 'text' => $this->money($task->getCost()), 'R' => 'R'];
 
-            $y += 5;
+            // Der Name bricht vor der nächsten Spalte um: vor den Stunden (x 124)
+            // oder, ohne Stunden, vor dem Betrag (rechtsbündig bis x 190).
+            $nameWidth = $task->isHourly() ? self::NAME_WIDTH_HOURLY : self::NAME_WIDTH_FIXED;
+            foreach ($this->pdf->wrap((string) $task->getName(), $nameWidth) as $line) {
+                $overlay[1][] = ['x' => 42, 'y' => $y, 'text' => $line];
+                $y += 5;
+            }
 
             if ($task->getDescription()) {
-                foreach (explode("\n", $task->getDescription()) as $line) {
-                    $line = trim($line);
-                    if ('' === $line) {
-                        continue;
+                foreach (explode("\n", $task->getDescription()) as $paragraph) {
+                    foreach ($this->pdf->wrap($paragraph, self::DESCRIPTION_WIDTH) as $line) {
+                        $overlay[1][] = ['x' => 42, 'y' => $y, 'text' => $line];
+                        $y += 5;
                     }
-                    $overlay[1][] = ['x' => 42, 'y' => $y, 'text' => $line];
-                    $y += 5;
                 }
             }
 

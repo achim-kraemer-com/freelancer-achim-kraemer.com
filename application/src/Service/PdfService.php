@@ -14,8 +14,53 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 class PdfService
 {
+    private ?\TCPDF $measure = null;
+
     public function __construct(private readonly ContainerBagInterface $params)
     {
+    }
+
+    /**
+     * Breaks a text into lines no wider than $maxWidth mm, measured in the
+     * font the overlay is written in (Helvetica 11). Breaks at spaces; a single
+     * word wider than the column is split by characters.
+     *
+     * @return list<string>
+     */
+    public function wrap(string $text, float $maxWidth): array
+    {
+        if (null === $this->measure) {
+            $this->measure = new \TCPDF();
+            $this->measure->SetFont('Helvetica', '', 11);
+        }
+        $fits = fn (string $s): bool => $this->measure->GetStringWidth($s) <= $maxWidth;
+
+        $lines   = [];
+        $current = '';
+        foreach (preg_split('/\s+/u', trim(self::printable($text))) ?: [] as $word) {
+            $candidate = '' === $current ? $word : $current.' '.$word;
+            if ($fits($candidate)) {
+                $current = $candidate;
+                continue;
+            }
+            if ('' !== $current) {
+                $lines[] = $current;
+            }
+            // Ein Wort, das allein nicht in die Spalte passt, wird zerteilt.
+            $current = '';
+            foreach (mb_str_split($word) as $char) {
+                if ('' !== $current && !$fits($current.$char)) {
+                    $lines[] = $current;
+                    $current = '';
+                }
+                $current .= $char;
+            }
+        }
+        if ('' !== $current) {
+            $lines[] = $current;
+        }
+
+        return $lines;
     }
 
     /**
@@ -55,11 +100,11 @@ class PdfService
                 $x = $textItem['x'];
                 // Right-align: shift x left by the rendered string width so the text ends at x.
                 if (\array_key_exists('R', $textItem)) {
-                    $x -= $pdf->GetStringWidth($textItem['text']);
+                    $x -= $pdf->GetStringWidth(self::printable($textItem['text']));
                 }
 
                 $pdf->SetXY($x, $textItem['y']);
-                $pdf->Write(0, $textItem['text'], '', false, 'L');
+                $pdf->Write(0, self::printable($textItem['text']), '', false, 'L');
             }
         }
 
@@ -67,5 +112,19 @@ class PdfService
         $pdf->Output($outputPath, 'F');
 
         return $outputPath;
+    }
+
+    /**
+     * Helvetica as a core font only knows the Windows-1252 characters; anything
+     * else ends up as "?" in the PDF. Arrows and the like typed into a task are
+     * replaced by plain-text equivalents.
+     */
+    private static function printable(string $text): string
+    {
+        return strtr($text, [
+            '→' => '->', '←' => '<-', '↔' => '<->', '⇒' => '=>', '⇐' => '<=', '⇔' => '<=>',
+            '➔' => '->', '➜' => '->',
+            "\u{2011}" => '-', "\u{00A0}" => ' ', "\u{202F}" => ' ',
+        ]);
     }
 }
