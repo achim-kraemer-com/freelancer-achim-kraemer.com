@@ -33,7 +33,7 @@ class ProfileController extends AbstractController
         $emailForm->handleRequest($request);
         if ($emailForm->isSubmitted() && $emailForm->isValid()) {
             $em->flush();
-            $this->addFlash('success', 'E-Mail-Adresse aktualisiert.');
+            $this->addFlash('success', 'Name und E-Mail gespeichert.');
 
             return $this->redirectToRoute('app_profile_index');
         }

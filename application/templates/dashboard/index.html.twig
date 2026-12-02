@@ -7,8 +7,13 @@
 
     <main class="dashboard">
         <div class="welcome animate-in">
-            <h1>Hallo, <span class="gradient-text">{{ app.user.userIdentifier }}</span> 👋</h1>
-            <p>Willkommen im Freelancer-Pro. Hier die wichtigsten Zahlen auf einen Blick.</p>
+            <h1>Hallo, <span class="gradient-text">{{ app.user.label }}</span></h1>
+            <p>{{ 'now'|date('l, j. F Y')|replace({
+                'Monday': 'Montag', 'Tuesday': 'Dienstag', 'Wednesday': 'Mittwoch', 'Thursday': 'Donnerstag',
+                'Friday': 'Freitag', 'Saturday': 'Samstag', 'Sunday': 'Sonntag',
+                'January': 'Januar', 'February': 'Februar', 'March': 'März', 'May': 'Mai', 'June': 'Juni',
+                'July': 'Juli', 'October': 'Oktober', 'December': 'Dezember'
+            }) }}</p>
         </div>
 
         {% if is_granted('ROLE_ADMIN') %}
@@ -35,7 +40,7 @@
                 </a>
             </div>
 
-            <div class="hero-actions" style="justify-content:flex-start; margin-top:1.75rem;">
+            <div class="hero-actions dash-actions">
                 <a href="{{ path('admin_customer_index') }}" class="btn btn-primary">Kunden verwalten →</a>
                 <a href="{{ path('admin_time_tracking_index') }}" class="btn btn-ghost">Zeiterfassung</a>
                 <a href="{{ path('admin_invoice_index') }}" class="btn btn-ghost">Rechnungen</a>

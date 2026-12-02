@@ -6,17 +6,18 @@
     <div class="page-head">
         <div>
             <h1>Mein Profil</h1>
-            <p class="sub">{{ app.user.userIdentifier }} · {{ 'ROLE_ADMIN' in app.user.roles ? 'Administrator' : 'Benutzer' }}</p>
+            <p class="sub">{% if app.user.displayName %}{{ app.user.displayName }} · {% endif %}{{ app.user.userIdentifier }} · {{ 'ROLE_ADMIN' in app.user.roles ? 'Administrator' : 'Benutzer' }}</p>
         </div>
     </div>
 
     <div class="detail-grid">
         <div class="card detail-card">
-            <h3>E-Mail ändern</h3>
+            <h3>Name und E-Mail</h3>
             {{ form_start(emailForm) }}
+                <div class="form-row">{{ form_label(emailForm.displayName) }}{{ form_widget(emailForm.displayName, {attr: {placeholder: app.user.label}}) }}<span class="form-help">{{ emailForm.displayName.vars.help }}</span>{{ form_errors(emailForm.displayName) }}</div>
                 <div class="form-row">{{ form_label(emailForm.email) }}{{ form_widget(emailForm.email) }}{{ form_errors(emailForm.email) }}</div>
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">E-Mail speichern</button>
+                    <button type="submit" class="btn btn-primary">Speichern</button>
                 </div>
             {{ form_end(emailForm) }}
         </div>

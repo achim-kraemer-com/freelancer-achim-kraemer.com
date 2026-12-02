@@ -38,6 +38,36 @@ final class ProfileTest extends WebTestCase
         self::assertTrue($hasher->isPasswordValid($reloaded, 'new-pass-456'));
     }
 
+    public function testDisplayNameIsSavedAndGreetsOnTheDashboard(): void
+    {
+        $client = static::createClient();
+        $em     = static::getContainer()->get(EntityManagerInterface::class);
+
+        $user = (new User())->setEmail('name@example.com')->setRoles(['ROLE_USER'])->setPassword('x');
+        $em->persist($user);
+        $em->flush();
+
+        $client->loginUser($user);
+
+        // Without a name the greeting falls back to the part before the @.
+        $client->request('GET', '/dashboard');
+        self::assertSelectorTextContains('.welcome h1', 'Hallo, name');
+
+        $client->request('GET', '/profile');
+        $client->submitForm('Speichern', [
+            'change_email[displayName]' => '  Achim  ',
+            'change_email[email]'       => 'name@example.com',
+        ]);
+        self::assertResponseRedirects('/profile');
+
+        $em->clear();
+        $reloaded = $em->getRepository(User::class)->findOneBy(['email' => 'name@example.com']);
+        self::assertSame('Achim', $reloaded->getDisplayName());
+
+        $client->request('GET', '/dashboard');
+        self::assertSelectorTextSame('.welcome h1', 'Hallo, Achim');
+    }
+
     public function testUserCanEnableTwoFactorWithValidCode(): void
     {
         $client = static::createClient();

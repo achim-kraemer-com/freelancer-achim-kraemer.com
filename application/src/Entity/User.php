@@ -43,6 +43,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TotpTwo
     #[ORM\Column]
     private ?string $password = null;
 
+    /** Name for the greeting on the dashboard; falls back to the e-mail address. */
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Assert\Length(max: 120)]
+    private ?string $displayName = null;
+
     /** Timestamp when the running time-tracking stopwatch was started; null when stopped. */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $timerStartedAt = null;
@@ -58,6 +63,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TotpTwo
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getDisplayName(): ?string
+    {
+        return $this->displayName;
+    }
+
+    public function setDisplayName(?string $displayName): static
+    {
+        $displayName       = null !== $displayName ? trim($displayName) : null;
+        $this->displayName = '' === $displayName ? null : $displayName;
+
+        return $this;
+    }
+
+    /** Display name, falling back to the part of the e-mail address before the @. */
+    public function getLabel(): string
+    {
+        return $this->displayName ?? \explode('@', (string) $this->email)[0];
     }
 
     public function getEmail(): ?string
