@@ -555,15 +555,6 @@ ul.form-errors, .form-error { color: var(--danger-text); font-size: 0.82rem; lis
 a.stat.card { transition: border-color 0.2s ease, transform 0.2s ease; }
 a.stat.card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .stat .hint { margin-top: 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
-.dash-columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-    gap: 1.5rem 2rem;
-    align-items: start;
-}
-.dash-columns .section { margin-top: 2.5rem; }
-/* Halbe Breite: mit dem vollen Zellabstand passen fünf Spalten nicht hinein. */
-.dash-columns table.data th, .dash-columns table.data td { padding-left: 0.6rem; padding-right: 0.6rem; }
 
 /* Task work-status badges */
 .status-offen      { color: #93c5fd; background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.3); }
@@ -1004,7 +995,6 @@ fieldset legend {
        die Knöpfe darunter teilen sich dafür eine Zeile. */
     .list-toolbar select { flex: 1 1 100%; width: 100%; }
     .list-toolbar .btn { flex: 1 1 8rem; min-height: 2.75rem; }
-    .dash-columns { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 
     /* ----------------------------------------------------------------------
        Listen als Karten

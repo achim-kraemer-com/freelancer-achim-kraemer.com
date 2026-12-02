@@ -88,62 +88,33 @@
                 </div>
             {% endif %}
 
-            <div class="dash-columns">
-                <div class="section">
-                    <div class="section-head">
-                        <h2>Offene Rechnungen</h2>
-                        <a href="{{ path('admin_invoice_index') }}" class="btn btn-ghost btn-sm">Alle</a>
-                    </div>
-                    {% if openInvoices is empty %}
-                        <div class="empty">Keine offenen Rechnungen. 🎉</div>
-                    {% else %}
-                        <div class="table-wrap karten">
-                            <table class="data karten-tabelle">
-                                <thead>
-                                    <tr><th>Nr.</th><th>Kunde</th><th>Datum</th><th class="num">Betrag (€)</th><th>Status</th></tr>
-                                </thead>
-                                <tbody>
-                                    {% for invoice in openInvoices|slice(0, 6) %}
-                                        <tr>
-                                            <td class="titel"><a href="{{ path('admin_invoice_show', {id: invoice.id}) }}">{{ invoice.number }}</a></td>
-                                            <td class="muted" data-label="Kunde">{{ invoice.customer }}</td>
-                                            <td class="muted" data-label="Datum">{{ invoice.invoiceDate|date('d.m.Y') }}</td>
-                                            <td class="num" data-label="Betrag (€)">{{ invoice.totalAmount|number_format(2, ',', '.') }}</td>
-                                            <td data-label="Status"><span class="status status-{{ invoice.status }}">{{ invoice.status|capitalize }}</span></td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% endif %}
+            <div class="section">
+                <div class="section-head">
+                    <h2>Offene Rechnungen</h2>
+                    <a href="{{ path('admin_invoice_index') }}" class="btn btn-ghost btn-sm">Alle</a>
                 </div>
-
-                <div class="section">
-                    <div class="section-head">
-                        <h2>Letzte aktive Kunden</h2>
-                        <a href="{{ path('admin_customer_index') }}" class="btn btn-ghost btn-sm">Alle</a>
+                {% if openInvoices is empty %}
+                    <div class="empty">Keine offenen Rechnungen. 🎉</div>
+                {% else %}
+                    <div class="table-wrap karten">
+                        <table class="data karten-tabelle">
+                            <thead>
+                                <tr><th>Nr.</th><th>Kunde</th><th>Datum</th><th class="num">Betrag (€)</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in openInvoices|slice(0, 6) %}
+                                    <tr>
+                                        <td class="titel"><a href="{{ path('admin_invoice_show', {id: invoice.id}) }}">{{ invoice.number }}</a></td>
+                                        <td class="muted" data-label="Kunde">{{ invoice.customer }}</td>
+                                        <td class="muted" data-label="Datum">{{ invoice.invoiceDate|date('d.m.Y') }}</td>
+                                        <td class="num" data-label="Betrag (€)">{{ invoice.totalAmount|number_format(2, ',', '.') }}</td>
+                                        <td data-label="Status"><span class="status status-{{ invoice.status }}">{{ invoice.status|capitalize }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                    {% if recentCustomers is empty %}
-                        <div class="empty">Noch keine aktiven Kunden.</div>
-                    {% else %}
-                        <div class="table-wrap karten">
-                            <table class="data karten-tabelle">
-                                <thead>
-                                    <tr><th>Kunde</th><th>Ort</th><th class="num">Projekte</th></tr>
-                                </thead>
-                                <tbody>
-                                    {% for customer in recentCustomers %}
-                                        <tr>
-                                            <td class="titel"><a href="{{ path('admin_customer_show', {id: customer.id}) }}">{{ customer }}</a></td>
-                                            <td class="muted" data-label="Ort">{{ customer.city ?: '—' }}</td>
-                                            <td class="num" data-label="Projekte">{{ projectCounts[customer.id] ?? 0 }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% endif %}
-                </div>
+                {% endif %}
             </div>
 
             <div class="section">
@@ -167,6 +138,33 @@
                                         <td data-label="Status"><span class="status status-{{ task.statusSlug }}">{{ task.status|capitalize }}</span></td>
                                         <td class="num" data-label="Stunden">{{ task.hours ? task.hours|number_format(2, ',', '.') ~ ' Std.' : '—' }}</td>
                                         <td class="num" data-label="Kosten (€)">{{ task.cost|number_format(2, ',', '.') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="section">
+                <div class="section-head">
+                    <h2>Letzte aktive Kunden</h2>
+                    <a href="{{ path('admin_customer_index') }}" class="btn btn-ghost btn-sm">Alle</a>
+                </div>
+                {% if recentCustomers is empty %}
+                    <div class="empty">Noch keine aktiven Kunden.</div>
+                {% else %}
+                    <div class="table-wrap karten">
+                        <table class="data karten-tabelle">
+                            <thead>
+                                <tr><th>Kunde</th><th>Ort</th><th class="num">Projekte</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for customer in recentCustomers %}
+                                    <tr>
+                                        <td class="titel"><a href="{{ path('admin_customer_show', {id: customer.id}) }}">{{ customer }}</a></td>
+                                        <td class="muted" data-label="Ort">{{ customer.city ?: '—' }}</td>
+                                        <td class="num" data-label="Projekte">{{ projectCounts[customer.id] ?? 0 }}</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
