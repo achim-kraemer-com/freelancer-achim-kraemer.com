@@ -416,6 +416,12 @@ table.data {
     font-size: 0.92rem;
 }
 table.data th, table.data td { padding: 0.85rem 1rem; text-align: left; white-space: nowrap; }
+/* Text bricht um, sonst schieben lange Titel und Beschreibungen die Tabelle
+   seitlich aus der Seite. Zahlen, Status und Knöpfe bleiben auf einer Zeile. */
+table.data td { white-space: normal; overflow-wrap: break-word; }
+table.data td.titel { min-width: 12rem; }
+table.data td.num, table.data td.aktionen,
+table.data .status, table.data .btn, table.data select { white-space: nowrap; }
 table.data thead th {
     font-size: 0.72rem;
     text-transform: uppercase;
@@ -556,6 +562,8 @@ a.stat.card:hover { border-color: var(--accent); transform: translateY(-2px); }
     align-items: start;
 }
 .dash-columns .section { margin-top: 2.5rem; }
+/* Halbe Breite: mit dem vollen Zellabstand passen fünf Spalten nicht hinein. */
+.dash-columns table.data th, .dash-columns table.data td { padding-left: 0.6rem; padding-right: 0.6rem; }
 
 /* Task work-status badges */
 .status-offen      { color: #93c5fd; background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.3); }
