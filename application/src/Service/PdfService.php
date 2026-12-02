@@ -116,15 +116,23 @@ class PdfService
 
     /**
      * Helvetica as a core font only knows the Windows-1252 characters; anything
-     * else ends up as "?" in the PDF. Arrows and the like typed into a task are
-     * replaced by plain-text equivalents.
+     * else ends up as "?" in the PDF. Arrows typed into a task are replaced by
+     * plain-text equivalents; everything else the font lacks (status emojis like
+     * ✅ ⏸ ⬜) is left out.
      */
     private static function printable(string $text): string
     {
-        return strtr($text, [
+        $text = strtr($text, [
             '→' => '->', '←' => '<-', '↔' => '<->', '⇒' => '=>', '⇐' => '<=', '⇔' => '<=>',
             '➔' => '->', '➜' => '->',
             "\u{2011}" => '-', "\u{00A0}" => ' ', "\u{202F}" => ' ',
         ]);
+        $text = (string) preg_replace_callback(
+            '/[^\x00-\x7F]/u',
+            static fn (array $m): string => false === @iconv('UTF-8', 'Windows-1252', $m[0]) ? '' : $m[0],
+            $text,
+        );
+
+        return (string) preg_replace('/ {2,}/', ' ', $text);
     }
 }
