@@ -36,6 +36,8 @@ Neue Symfony-App als **Freelancer-Pro**: Verwaltung von **Kunden → Projekten �
   - Migration `Version20261116180332` (Tabelle `assistant_model`). Neu: `anthropic-ai/sdk:^0.46.0`, `ext-sodium`
 - CRM liegt unter **`/admin` (ROLE_ADMIN)**; Login via Entity-User-Provider
 
+- **MCP-Zugang für Claude** (07.12.2026, aus dem Portal übernommen): `/mcp` (Streamable HTTP, nur POST, zustandslos) reicht die Werkzeuge des `Werkzeugkasten` an Claude durch, schreibende ohne Vorschau (plan+apply in einem Zug), Protokoll `var/log/mcp.log` (`McpProtokoll`). Anmeldung **nur per OAuth** (kein eigenes Token): `OAuthController` (Metadaten, `/oauth/register`, `/oauth/authorize` nur ROLE_ADMIN, `/oauth/token`), `OAuthClient`/`OAuthGrant`, `Service/OAuth/Rueckleitung` (nur claude.ai/claude.com und localhost). Verbindungen im Profil trennbar. Rate-Limiter `oauth_register` in `framework.yaml`. Migration `Version20261207193021`. Test: `tests/Controller/McpTest.php`
+
 ## Lokale Entwicklung (Docker)
 - Compose: `docker/docker-compose.yml`, Projektname **`freelancer-ak`** (eigener `name:`, damit fremde Container wie `elb-portal` nicht angefasst werden)
 - Ports: **App http://localhost:8095**, Adminer 8091, Mailcatcher 1081, MariaDB 3307

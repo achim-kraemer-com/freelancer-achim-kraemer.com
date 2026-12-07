@@ -54,4 +54,36 @@
             {% endif %}
         </div>
     </div>
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="section">
+            <div class="section-head"><h2>Claude als Konnektor</h2></div>
+            <div class="card detail-card">
+                <p class="sub">
+                    In Claude (claude.ai, Desktop, iPhone) unter Einstellungen → Konnektoren einen
+                    benutzerdefinierten Konnektor mit der Adresse
+                    <code>{{ app.request.schemeAndHttpHost }}/mcp</code> hinzufügen. Claude leitet dann hierher
+                    zur Anmeldung und fragt, ob es zugreifen darf.
+                </p>
+
+                {% if verbindungen is empty %}
+                    <p class="muted">Noch kein Programm verbunden.</p>
+                {% else %}
+                    <ul style="list-style:none;padding:0;margin:0">
+                        {% for v in verbindungen %}
+                            <li style="display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.4rem 0">
+                                <span>
+                                    <strong>{{ v.client.name }}</strong>
+                                    <span class="muted">· verbunden {{ v.createdAt|date('d.m.Y') }}{% if v.lastUsedAt %} · zuletzt {{ v.lastUsedAt|date('d.m.Y H:i') }}{% endif %}</span>
+                                </span>
+                                <form method="post" action="{{ path('app_profile_oauth_revoke', {id: v.id}) }}" class="inline-form">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('oauth_revoke_' ~ v.id) }}">
+                                    <button class="btn btn-danger btn-sm">Trennen</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

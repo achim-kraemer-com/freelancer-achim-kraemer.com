@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\ChangeEmailType;
 use App\Form\ChangePasswordType;
+use App\Repository\OAuthGrantRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\PngWriter;
@@ -23,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class ProfileController extends AbstractController
 {
     #[Route('', name: 'index', methods: ['GET', 'POST'])]
-    public function index(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $hasher): Response
+    public function index(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $hasher, OAuthGrantRepository $grants): Response
     {
         $user = $this->user();
 
@@ -50,6 +51,7 @@ class ProfileController extends AbstractController
         return $this->render('profile/index.html.twig', [
             'emailForm'    => $emailForm,
             'passwordForm' => $passwordForm,
+            'verbindungen' => $grants->findAktiveForUser($user),
         ]);
     }
 
@@ -103,6 +105,25 @@ class ProfileController extends AbstractController
             $this->user()->setTotpSecret(null);
             $em->flush();
             $this->addFlash('success', 'Zwei-Faktor-Authentifizierung deaktiviert.');
+        }
+
+        return $this->redirectToRoute('app_profile_index');
+    }
+
+    /**
+     * Trennt ein per OAuth verbundenes Programm (etwa Claude als Konnektor):
+     * Die Freigabe wird gelöscht, mit ihr gelten Zugangs- und
+     * Erneuerungstoken nicht mehr.
+     */
+    #[Route('/verbindung/{id}/trennen', name: 'oauth_revoke', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function verbindungTrennen(int $id, Request $request, EntityManagerInterface $em, OAuthGrantRepository $grants): Response
+    {
+        $grant = $grants->find($id);
+
+        if ($grant !== null && $grant->getUser() === $this->user() && $this->isCsrfTokenValid('oauth_revoke_'.$id, (string) $request->request->get('_token'))) {
+            $em->remove($grant);
+            $em->flush();
+            $this->addFlash('success', '„'.$grant->getClient()->getName().'“ getrennt. Das Programm kommt nicht mehr an die Daten.');
         }
 
         return $this->redirectToRoute('app_profile_index');

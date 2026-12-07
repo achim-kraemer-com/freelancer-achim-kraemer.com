@@ -21,6 +21,13 @@ parameters:
     env(PORTAL_API_TOKEN): ''
     portal_api_url: '%env(PORTAL_API_URL)%'
     portal_api_token: '%env(PORTAL_API_TOKEN)%'
+    # Was Claude über den MCP-Zugang geändert hat und woran ein Werkzeug
+    # gescheitert ist (McpProtokoll) – eine eigene Datei, es gibt kein Monolog.
+    app.mcp_log: '%kernel.project_dir%/var/log/mcp.log'
+
+when@test:
+    parameters:
+        app.mcp_log: '%kernel.project_dir%/var/test-log/mcp.log'
 
 services:
     # default configuration for services in *this* file

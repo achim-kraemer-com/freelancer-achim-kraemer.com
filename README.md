@@ -147,6 +147,37 @@ gespeicherten API-Schlüssel nicht mehr lesbar und müssen unter **Modelle** neu
 werden. Stehen `APP_CRYPTO_KEY` **und** `APP_SECRET` außerhalb von `dev` noch auf den
 Werten aus dem Repo, verweigert der Cipher den Dienst – dann fehlt die `.env.local`.
 
+## Claude als Konnektor (MCP)
+
+Freelancer-Pro spricht unter **`/mcp`** das Model Context Protocol – nach dem Vorbild von
+[portal.achim-kraemer.com](https://portal.achim-kraemer.com). Einrichten in Claude (claude.ai,
+Desktop, iPhone) unter **Einstellungen → Konnektoren → Benutzerdefinierten Konnektor hinzufügen**
+mit der Adresse
+
+```
+https://freelancer.achim-kraemer.com/mcp
+```
+
+Claude leitet zur Anmeldung hierher (samt 2FA) und fragt auf einer Freigabeseite, ob es zugreifen
+darf. Freigeben können nur **Admins**; wer kein Admin mehr ist, verliert den Zugang sofort.
+Verbundene Programme stehen unter **Profil → Claude als Konnektor** und lassen sich dort trennen.
+
+- **Werkzeuge:** dieselben wie beim Assistenten (`suchen`, `kunde_lesen`, `projekt_lesen`,
+  `zahlen_lesen`, `kunde_anlegen`, `projekt_anlegen`, `aufgabe_anlegen`, `aufgabe_aendern`,
+  `zeit_erfassen`, `rechnung_status`). Lesende tragen `readOnlyHint`.
+- **Schreiben ohne Vorschau:** Claude fragt selbst vor jedem Aufruf; hier wird in einem Zug
+  geprüft und ausgeführt. Jede Änderung, Abweisung und jeder Fehler steht in
+  `application/var/log/mcp.log`.
+- **OAuth 2.1** (eigener kleiner Server, `OAuthController`): Metadaten nach RFC 9728/8414,
+  Selbstregistrierung (RFC 7591, höchstens 20 je Stunde und IP, nur Rückleitungen an Claude
+  oder localhost), Autorisierungscode mit PKCE S256 (10 Minuten, einmal gültig), Zugangstoken
+  1 Stunde, Erneuerungstoken 90 Tage und bei jeder Erneuerung neu – alles nur als Hash gespeichert.
+- Rechnungen erstellen, verschicken oder etwas löschen kann Claude nicht.
+
+Code: `src/Controller/{McpController,OAuthController}.php`, `src/Service/Mcp/`,
+`src/Service/OAuth/Rueckleitung.php`, `src/Entity/{OAuthClient,OAuthGrant}.php`,
+Migration `Version20261207193021`, Tests in `tests/Controller/McpTest.php`.
+
 ## Stack
 
 - **Symfony 8.1** (PHP 8.5)

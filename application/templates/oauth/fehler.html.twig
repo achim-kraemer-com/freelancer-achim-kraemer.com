@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zugang nicht möglich · Freelancer-Pro{% endblock %}
+
+{% block body %}
+    <div class="auth-shell">
+        <div class="card auth-card animate-in">
+            <a href="{{ path('app_dashboard') }}" class="brand">
+                <img src="{{ asset('img/ak-lockup-freelancer.svg') }}" alt="Achim Krämer · Freelancer"
+                     class="brand-lockup" width="280" height="64">
+            </a>
+
+            <h1>Zugang nicht möglich</h1>
+            <p class="subtitle">{{ meldung }}</p>
+
+            <p class="auth-footer">← <a href="{{ path('app_dashboard') }}">Zum Dashboard</a></p>
+        </div>
+    </div>
+{% endblock %}

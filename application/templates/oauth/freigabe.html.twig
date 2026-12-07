@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zugang freigeben · Freelancer-Pro{% endblock %}
+
+{% block body %}
+    <div class="auth-shell">
+        <form method="post" action="{{ path('app_oauth_authorize') }}" class="card auth-card animate-in">
+            <a href="{{ path('app_dashboard') }}" class="brand">
+                <img src="{{ asset('img/ak-lockup-freelancer.svg') }}" alt="Achim Krämer · Freelancer"
+                     class="brand-lockup" width="280" height="64">
+            </a>
+
+            <h1>Zugang freigeben?</h1>
+            <p class="subtitle">
+                <strong>{{ client.name }}</strong> möchte im Namen von {{ app.user.label }} auf Freelancer-Pro zugreifen.
+            </p>
+
+            <p>Erlaubt wäre dann:</p>
+            <ul>
+                <li>suchen und lesen – Kunden, Projekte, Aufgaben, Zeiten, Rechnungen und die Zahlen daraus</li>
+                <li>Kunden, Projekte und Aufgaben anlegen, Aufgaben ändern</li>
+                <li>Arbeitszeit auf Aufgaben schreiben</li>
+                <li>den Status einer Rechnung setzen (verschickt, bezahlt)</li>
+            </ul>
+            <p class="form-help">
+                Rechnungen erstellen, verschicken oder etwas löschen kann das Programm nicht. Die Antwort
+                geht an <strong>{{ ziel }}</strong>. Den Zugang kannst du jederzeit unter Profil wieder entziehen.
+            </p>
+
+            {% for name, wert in felder %}
+                <input type="hidden" name="{{ name }}" value="{{ wert }}">
+            {% endfor %}
+            <input type="hidden" name="_token" value="{{ csrf_token('oauth_freigabe') }}">
+
+            <button type="submit" name="aktion" value="erlauben" class="btn btn-primary btn-block">Erlauben</button>
+            <button type="submit" name="aktion" value="ablehnen" class="btn btn-ghost btn-block" style="margin-top:.5rem">Ablehnen</button>
+        </form>
+    </div>
+{% endblock %}
