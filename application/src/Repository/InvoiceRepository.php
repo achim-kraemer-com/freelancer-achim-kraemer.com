@@ -109,6 +109,19 @@ class InvoiceRepository extends ServiceEntityRepository
         return $months;
     }
 
+    /** Year of the earliest payment, null as long as nothing has been paid. */
+    public function firstRevenueYear(): ?int
+    {
+        $first = $this->createQueryBuilder('i')
+            ->select('MIN(i.paidAt)')
+            ->andWhere('i.status = :paid')
+            ->setParameter('paid', Invoice::STATUS_PAID)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $first !== null ? (int) substr((string) $first, 0, 4) : null;
+    }
+
     /**
      * Unpaid invoices whose due date has passed, most overdue first.
      *

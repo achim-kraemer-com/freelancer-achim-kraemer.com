@@ -10,6 +10,7 @@ use App\Repository\CustomerRepository;
 use App\Repository\InvoiceRepository;
 use App\Repository\TaskRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -19,6 +20,7 @@ class DashboardController extends AbstractController
     #[Route('/dashboard', name: 'app_dashboard')]
     #[IsGranted('ROLE_USER')]
     public function index(
+        Request $request,
         CustomerRepository $customers,
         InvoiceRepository $invoices,
         TaskRepository $tasks,
@@ -46,7 +48,16 @@ class DashboardController extends AbstractController
             $overdueInvoices,
         ));
 
-        $year           = (int) date('Y');
+        // Jahresauswahl: vom ersten Jahr mit Zahlungseingang bis heute. Alles
+        // andere in ?jahr= faellt auf das laufende Jahr zurueck.
+        $currentYear  = (int) date('Y');
+        $firstYear    = min($invoices->firstRevenueYear() ?? $currentYear, $currentYear);
+        $revenueYears = range($currentYear, $firstYear);
+        $year         = (int) $request->query->get('jahr', (string) $currentYear);
+        if (!\in_array($year, $revenueYears, true)) {
+            $year = $currentYear;
+        }
+
         $month          = (int) date('n');
         $monthlyRevenue = $invoices->getMonthlyRevenue($year);
         $revenueYear    = array_sum($monthlyRevenue);
@@ -59,7 +70,9 @@ class DashboardController extends AbstractController
 
         return $this->render('dashboard/index.html.twig', [
             'year'             => $year,
-            'currentMonth'     => $month,
+            'revenueYears'     => $revenueYears,
+            // Nur im laufenden Jahr gibt es einen "aktuellen" Monat.
+            'currentMonth'     => $year === $currentYear ? $month : null,
             'monthlyRevenue'   => $monthlyRevenue,
             'revenueYear'      => $revenueYear,
             'revenueMonth'     => $revenueMonth,

@@ -48,14 +48,25 @@
 
             {% set monthNames = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'] %}
             {% set maxRev = max(monthlyRevenue) %}
-            <div class="section">
+            <div class="section" id="umsatz">
                 <div class="section-head">
                     <h2>Umsatz {{ year }}</h2>
                     <div class="revenue-totals">
                         <span><strong>{{ revenueYear|number_format(2, ',', '.') }} €</strong> Jahr</span>
-                        <span><strong>{{ revenueMonth|number_format(2, ',', '.') }} €</strong> {{ monthNames[currentMonth - 1] }}</span>
+                        {% if currentMonth %}
+                            <span><strong>{{ revenueMonth|number_format(2, ',', '.') }} €</strong> {{ monthNames[currentMonth - 1] }}</span>
+                        {% endif %}
                     </div>
                 </div>
+                {% if revenueYears|length > 1 %}
+                    <nav class="revenue-years" aria-label="Umsatz nach Jahr">
+                        {% for y in revenueYears %}
+                            <a href="{{ path('app_dashboard', y == revenueYears|first ? {} : {jahr: y}) }}#umsatz"
+                               class="btn btn-sm {{ y == year ? 'btn-primary' : 'btn-ghost' }}"
+                               {% if y == year %}aria-current="true"{% endif %}>{{ y }}</a>
+                        {% endfor %}
+                    </nav>
+                {% endif %}
                 <div class="card revenue-chart">
                     {% for m in 1..12 %}
                         <div class="revenue-row {{ m == currentMonth ? 'is-current' }}">
